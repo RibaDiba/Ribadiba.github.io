@@ -51,7 +51,7 @@ export default function SaveRe({ roleCard, designLanguageCard }: DesignCardProps
                         One Pantry System
                     </h1>
                     <p className={shared.sub}>
-                        <b style={{ color: "#2E402C" }}>Submission for Princeton Hacks F25!</b>
+                        <b style={{ color: "#2E402C" }}>Submission for HackPrinceton F25!</b>
                     </p>
                 </div>
             </div>
@@ -78,18 +78,32 @@ export default function SaveRe({ roleCard, designLanguageCard }: DesignCardProps
                                 </span>
                             ))}
                         </div>
-                        {roleCard.linkHref ? (
-                            <a
-                                className={shared.link}
-                                href={roleCard.linkHref}
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                {roleCard.linkText}
-                            </a>
-                        ) : (
-                            <span className={shared.link}>{roleCard.linkText}</span>
-                        )}
+                        <div className={shared.links}>
+                            {roleCard.linkHref ? (
+                                <a
+                                    className={shared.link}
+                                    href={roleCard.linkHref}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    {roleCard.linkText}
+                                </a>
+                            ) : roleCard.linkText ? (
+                                <span className={shared.link}>{roleCard.linkText}</span>
+                            ) : null}
+                            {roleCard.figmaLinkHref ? (
+                                <a
+                                    className={shared.link}
+                                    href={roleCard.figmaLinkHref}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    {roleCard.figmaLinkText || "Figma →"}
+                                </a>
+                            ) : roleCard.figmaLinkText ? (
+                                <span className={shared.link}>{roleCard.figmaLinkText}</span>
+                            ) : null}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -127,7 +141,7 @@ export default function SaveRe({ roleCard, designLanguageCard }: DesignCardProps
                         className={styles.shot}
                         src={getAssetPath("/DesignAssets/savre-signal-stack-real.png")}
                         width={440}
-                        alt="SaveRe app screens — Profile, Calendar, and Home cascading"
+                        alt="SaveRe app screens: Profile, Calendar, and Home cascading"
                     />
                 </div>
             </div>

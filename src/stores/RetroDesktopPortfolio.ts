@@ -3,6 +3,7 @@ import Leastudo from "@/components/DesignPages/Leastudo";
 import SaveRe from "@/components/DesignPages/SaveRe";
 import Recall from "@/components/DesignPages/Recall";
 import Sol from "@/components/DesignPages/Sol";
+import Probe from "@/components/DesignPages/Probe";
 import {
     portfolioFileTypes,
     portfolioMediaTypes,
@@ -78,7 +79,7 @@ export const retroDesktopPortfolioNodes: PortfolioDesktopNode[] = [
                     year: "2024-2025",
                     stack: ["Raspberry PI", "ESP32", "C++", "Bluetooth HID"],
                     blurb: "A rideable electric vehicle utilizing a Raspberry Pi and ESP32 architecture for real-time control. Features an omni-directional drivetrain powered by dual 12V lead-acid batteries and integrated with Nintendo Joy-Con controllers via Bluetooth/HID.",
-                    notes: "Engineered for the Odyssey of the Mind competition, focusing on hardware-software integration, power management, and low-latency motor control.",
+                    notes: "Engineered for the Odyssey of the Mind competition, where our team placed internationally. Focused on hardware-software integration, power management, and low-latency motor control.",
                     tags: ["Embedded Systems", "Robotics", "C++"],
                     link: "https://github.com/RibaDiba/pi-electric-car",
                     previewImage: localPreview("/ProjectImages/Pi_Mockup.png", "Car Cad Design"),
@@ -98,7 +99,7 @@ export const retroDesktopPortfolioNodes: PortfolioDesktopNode[] = [
                     year: "2024-2025",
                     stack: ["ESP32", "C++", "Stepper Motors"],
                     blurb: "A distributed embedded system designed for theatrical stage automation. Utilizes ESP32 microcontrollers to synchronize the rotation of high-torque triangular prism units, allowing for seamless transition between three distinct background sets.",
-                    notes: "Developed custom control protocols for precise panel positioning and synchronized multi-unit rotation for the Odyssey of the Mind competition.",
+                    notes: "Developed custom control protocols for precise panel positioning and synchronized multi-unit rotation for the Odyssey of the Mind competition, where our team placed internationally.",
                     tags: ["C++", "Embedded Systems", "Automation"],
                     link: "https://github.com/RibaDiba/Background-Display-System-Arduino",
                     previewImage: localPreview("/ProjectImages/BDS_Cover.png", "BDS Preview"),
@@ -136,6 +137,26 @@ export const retroDesktopPortfolioNodes: PortfolioDesktopNode[] = [
         kind: "folder",
         children: [
             {
+                id: "probe-design",
+                label: "Probe.des",
+                kind: "file",
+                fileType: "design",
+                component: Probe,
+                defaultSize: { width: 700, height: 616 },
+                roleCard: {
+                    role: "Designer & Engineer",
+                    year: "HopHacks 2026 (3rd Place)",
+                    stack: "SwiftUI · ARKit · Core ML",
+                    tags: ["On Device AI", "Accessibility", "Design"],
+                    linkText: "github.com/amiezeng/Probe →",
+                    linkHref: "https://github.com/amiezeng/Probe",
+                },
+                designLanguageCard: {
+                    swatches: ["#EE7948", "#FAE24C", "#74B5F3", "#0C1A99"],
+                    description: "Bright orange, yellow & sky blue with big friendly eyes. Oversized type and full-screen color blocks, readable at a glance for low-vision users.",
+                },
+            },
+            {
                 id: "sol-design",
                 label: "Sol.des",
                 kind: "file",
@@ -149,10 +170,12 @@ export const retroDesktopPortfolioNodes: PortfolioDesktopNode[] = [
                     tags: ["Scheduling", "Open-Source", "UMD"],
                     linkText: "github.com/SolUMD \u2192",
                     linkHref: "https://github.com/SolUMD",
+                    figmaLinkText: "figma.com/design/SOC_Prototype \u2192",
+                    figmaLinkHref: "https://www.figma.com/design/ipceTF0FZ2LBMYvoEQAYoi/SOC_Prototype?node-id=0-1&t=ojcYkzRMEPdOmOT4-1",
                 },
                 designLanguageCard: {
                     swatches: ["var(--gold)", "var(--coral)", "var(--espresso)", "var(--teal)"],
-                    description: "Sunset gold into coral over warm cream, Clash Display against wonky Fraunces italics. Insipred by a golden hour sunset to make a spreadsheet seem friendly.",
+                    description: "Sunset gold into coral over warm cream, Clash Display against wonky Fraunces italics. Inspired by a golden hour sunset to make a spreadsheet seem friendly.",
                 },
             },
             {
@@ -164,7 +187,7 @@ export const retroDesktopPortfolioNodes: PortfolioDesktopNode[] = [
                 defaultSize: { width: 700, height: 736 },
                 roleCard: {
                     role: "Designer & Engineer",
-                    year: "2026\u2014",
+                    year: "2026-Present",
                     stack: "Next.js \u00b7 MongoDB \u00b7 AWS S3",
                     tags: ["Figma", "mobile", "housing"],
                 },
@@ -182,11 +205,13 @@ export const retroDesktopPortfolioNodes: PortfolioDesktopNode[] = [
                 defaultSize: { width: 700, height: 616 },
                 roleCard: {
                     role: "Designer & Engineer",
-                    year: "Bitcamp 2026",
+                    year: "Bitcamp 2026 (Winner)",
                     stack: "SwiftUI \u00b7 CoreML \u00b7 Ollama",
                     tags: ["On Device AI", "Mobile", "Design"],
                     linkText: "github.com/akhilapnuri/RecallMobileApp \u2192",
-                    linkHref: "https://github.com/akhilapnuri/RecallMobileApp"
+                    linkHref: "https://github.com/akhilapnuri/RecallMobileApp",
+                    figmaLinkText: "figma.com/design/Safe-Heaven \u2192",
+                    figmaLinkHref: "https://www.figma.com/design/ZIVuVXyWln04tcfPhR5GzB/Safe-Heaven?node-id=0-1&t=WtDbr2HlOVulODym-1",
                 },
                 designLanguageCard: {
                     swatches: ["#21622D", "#FAF6ED", "#435D47"],
@@ -202,15 +227,17 @@ export const retroDesktopPortfolioNodes: PortfolioDesktopNode[] = [
                 defaultSize: { width: 700, height: 716 },
                 roleCard: {
                     role: "Full-Stack Developer",
-                    year: "F25 Hack Princeton",
+                    year: "HackPrinceton F25",
                     stack: "Next.js \u00b7 FastAPI \u00b7 Gemini API",
                     tags: ["Hackathon", "OCR", "Design"],
                     linkText: "github.com/RibaDiba/SaveRe \u2192",
                     linkHref: "https://github.com/RibaDiba/SaveRe",
+                    figmaLinkText: "figma.com/design/HackPrinceton \u2192",
+                    figmaLinkHref: "https://www.figma.com/design/KbU0hNPS9ubXBmH9fZTp2y/HackPrinceton?node-id=0-1&t=1mKre8QtqUilH0Up-1",
                 },
                 designLanguageCard: {
                     swatches: ["#354A33", "#95C590", "#FAF6ED"],
-                    description: "Forest green on cream, pill buttons, made to feel green with a sense of calm. Minmal UI to keep things organized",
+                    description: "Forest green on cream, pill buttons, made to feel green with a sense of calm. Minimal UI to keep things organized.",
                 },
             },
         ],
@@ -228,27 +255,10 @@ export const retroDesktopPortfolioNodes: PortfolioDesktopNode[] = [
                 data: {
                     title: "Tumor Multimodal Segmentation",
                     role: "Undergraduate Researcher",
-                    year: "2024—Present",
+                    year: "2024-Present",
                     stack: ["Python", "PyTorch", "Detectron2", "OpenCV"],
-                    blurb: "Researching multimodal deep learning architectures for preclinical tumor analysis. Developed a custom input pipeline that incorporates depth-map telemetry into color-space channels to enhance segmentation precision in complex biological environments.",
-                    notes: "Advised by Prof. Puchalla.",
-                    tags: ["Deep Learning", "Medical Imaging", "Computer Vision"],
-                    link: "https://github.com/RibaDiba/tumor-segmentation",
-                    mediaAssets: []
-                }
-            },
-            {
-                id: "Maryland",
-                label: "sensaug.paper",
-                kind: "file",
-                fileType: "paper",
-                data: {
-                    title: "Sensitivity Anaylsis with PCA",
-                    role: "Undergraduate Researcher",
-                    year: "2026-Present", 
-                    stack: ["Python", "PyTorch", "MMEngine", "OpenCV"],
-                    blurb: "Researching incoperating principal component analysis via gradient decent of differentiable augmentations to improve model preformance.",
-                    notes: "Advised by Prof. Lin, Dr. Laura Zheng.",
+                    blurb: "Testing whether an RGD encoding, which puts a depth map into one of the color channels of the input image, improves deep learning segmentation of tumors in preclinical studies. Built on a custom Detectron2 input and training pipeline.",
+                    notes: "Advised by Dr. Jason Puchalla at Princeton.",
                     tags: ["Deep Learning", "Medical Imaging", "Computer Vision"],
                     link: "https://github.com/RibaDiba/tumor-segmentation",
                     mediaAssets: []
@@ -262,6 +272,23 @@ export const retroDesktopPortfolioNodes: PortfolioDesktopNode[] = [
         kind: "folder",
         children: [
             {
+                id: "DentedPuck",
+                label: "Puck.proj",
+                kind: "file",
+                fileType: "code",
+                data: {
+                    title: "Dented Puck",
+                    role: "Software Engineer, Hack4Impact-UMD",
+                    year: "2026-Present",
+                    stack: ["React Native", "Expo", "TypeScript", "Firebase"],
+                    blurb: "An accessible sports-management platform for blind hockey athletes, built pro bono through Hack4Impact-UMD. I started with Google sign-in on Firebase, with security rules that require a verified email. From there I built the accessible create-account flow, the Home dashboard (a personal schedule, event discovery and search, and nearby teams to follow) with its Firestore rules and tests, and a UI component library that matches the Figma designs.",
+                    notes: "Pro bono software engineering for a nonprofit client, across 5+ sprints. Screen reader behavior, such as spoken announcements and focus, is covered by tests.",
+                    tags: ["Accessibility", "Mobile", "Pro Bono"],
+                    link: "",
+                    mediaAssets: []
+                }
+            },
+            {
                 id: "Mitsubishi",
                 label: "Mitsubishi.proj",
                 kind: "file",
@@ -269,13 +296,13 @@ export const retroDesktopPortfolioNodes: PortfolioDesktopNode[] = [
                 data: {
                     title: "Mitsubishi Electric NDA Platform",
                     role: "Full Stack Engineer",
-                    year: "2026—Present",
-                    stack: ["Next.js", "FastAPI", "AWS Bedrock", "SharePoint"],
-                    blurb: "An enterprise NDA lifecycle management platform developed for Mitsubishi Electric US. Features an RAG assistant powered by AWS Bedrock for SharePoint document querying and a streamlined automated drafting system for legal agreements.",
+                    year: "2026",
+                    stack: ["Next.js", "Express", "MongoDB", "LangChain", "AWS Bedrock"],
+                    blurb: "An AI-powered NDA generation and editing tool built for Mitsubishi Electric US through App Dev Club at UMD. Pairs an automated drafting and editing flow for legal agreements with a RAG assistant on AWS Bedrock that answers questions over SharePoint documents.",
                     notes: "Led the frontend development and integrated AWS Bedrock for intelligent document assistance in collaboration with MEUS.",
                     tags: ["Enterprise SWE", "LLM", "AWS"],
                     link: "",
-                    previewImage: localPreview("/ProjectImages/MEUS.png", "Mindshift project preview"),
+                    previewImage: localPreview("/ProjectImages/MEUS.png", "Mitsubishi Electric NDA platform preview"),
                     mediaAssets: []
                 }
             },

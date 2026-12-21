@@ -104,7 +104,7 @@ export default function Recall({ roleCard, designLanguageCard }: DesignCardProps
                     <img
                         className={styles.hero}
                         src={getAssetPath("/DesignAssets/recall-v2-hero-full.png")}
-                        alt="Recall app — recognizing a familiar face with name and relation"
+                        alt="Recall app recognizing a familiar face with name and relation"
                         style={{ width: 680 }}
                     />
                 </div>
@@ -135,18 +135,32 @@ export default function Recall({ roleCard, designLanguageCard }: DesignCardProps
                                 </span>
                             ))}
                         </div>
-                        {roleCard.linkHref ? (
-                            <a
-                                className={shared.link}
-                                href={roleCard.linkHref}
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                {roleCard.linkText}
-                            </a>
-                        ) : (
-                            <span className={shared.link}>{roleCard.linkText}</span>
-                        )}
+                        <div className={shared.links}>
+                            {roleCard.linkHref ? (
+                                <a
+                                    className={shared.link}
+                                    href={roleCard.linkHref}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    {roleCard.linkText}
+                                </a>
+                            ) : roleCard.linkText ? (
+                                <span className={shared.link}>{roleCard.linkText}</span>
+                            ) : null}
+                            {roleCard.figmaLinkHref ? (
+                                <a
+                                    className={shared.link}
+                                    href={roleCard.figmaLinkHref}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    {roleCard.figmaLinkText || "Figma →"}
+                                </a>
+                            ) : roleCard.figmaLinkText ? (
+                                <span className={shared.link}>{roleCard.figmaLinkText}</span>
+                            ) : null}
+                        </div>
                     </div>
                 </div>
             </div>

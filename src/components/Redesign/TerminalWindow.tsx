@@ -5,6 +5,16 @@ import { claudeBioStream, niceTryJokes } from "@/stores/abirOsContent";
 import { getAssetPath } from "@/utils/paths";
 import styles from "./DesktopSection.module.css";
 
+import type { StreamOptions } from "@/interfaces/terminal";
+
+interface TerminalWindowProps {
+    /** True while the terminal is the focused window on the desktop. */
+    active?: boolean;
+}
+
+/** Thrown inside the session to unwind it once the component has been torn down. */
+class TerminalCancelled extends Error {}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const escapeHtml = (value: string) =>
@@ -12,7 +22,24 @@ const escapeHtml = (value: string) =>
         ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string)
     );
 
-import type { StreamOptions } from "@/interfaces/terminal";
+// New output only follows the bottom while the reader is already there, so scrolling up to reread is not undone.
+const STICK_TO_BOTTOM_PX = 28;
+const isNearBottom = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight <= STICK_TO_BOTTOM_PX;
+const scrollToBottom = (el: HTMLElement) => {
+    el.scrollTop = el.scrollHeight;
+};
+
+/** Focus the prompt with the caret at the end, without scrolling the page to it. */
+const focusPrompt = (input: HTMLElement) => {
+    if (!input.isConnected) return;
+    input.focus({ preventScroll: true });
+    const range = document.createRange();
+    range.selectNodeContents(input);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+};
 
 async function streamHTML(target: HTMLElement, html: string, { cancelled, cps, scrollEl }: StreamOptions) {
     const tokens: Array<{ tag?: string; ch?: string }> = [];
@@ -30,12 +57,15 @@ async function streamHTML(target: HTMLElement, html: string, { cancelled, cps, s
     for (const token of tokens) {
         if (cancelled()) return;
         buf += token.tag ?? token.ch ?? "";
+        const follow = isNearBottom(scrollEl);
         target.innerHTML = `${buf}<span class="${styles.ccCursor}"></span>`;
-        scrollEl.scrollTop = scrollEl.scrollHeight;
+        if (follow) scrollToBottom(scrollEl);
         if (token.ch) await sleep((1000 / cps) * (0.5 + Math.random()));
     }
+    if (cancelled()) return;
+    const follow = isNearBottom(scrollEl);
     target.innerHTML = buf;
-    scrollEl.scrollTop = scrollEl.scrollHeight;
+    if (follow) scrollToBottom(scrollEl);
 }
 
 async function runThinking(target: HTMLElement, label: string, ms: number, cancelled: () => boolean) {
@@ -50,72 +80,108 @@ async function runThinking(target: HTMLElement, label: string, ms: number, cance
     }
 }
 
-const TerminalWindow = () => {
+const TerminalWindow = ({ active = true }: TerminalWindowProps) => {
     const scrollRef = useRef<HTMLDivElement>(null);
     const termRef = useRef<HTMLDivElement>(null);
-    const startedRef = useRef(false);
     const lastJokeIdxRef = useRef<number>(-1);
+    const promptRef = useRef<HTMLElement | null>(null);
+    const activeRef = useRef(active);
 
-    const pickJoke = () => {
-        let idx = Math.floor(Math.random() * niceTryJokes.length);
-        if (idx === lastJokeIdxRef.current) {
-            idx = (idx + 1) % niceTryJokes.length;
-        }
-        lastJokeIdxRef.current = idx;
-        return niceTryJokes[idx];
-    };
+    // Put the caret back in the prompt whenever the terminal becomes the focused window.
+    useEffect(() => {
+        activeRef.current = active;
+        if (active && promptRef.current) focusPrompt(promptRef.current);
+    }, [active]);
 
     useEffect(() => {
-        if (startedRef.current) return;
-        startedRef.current = true;
-
         const scrollEl = scrollRef.current;
         const termEl = termRef.current;
         if (!scrollEl || !termEl) return;
 
         let cancelled = false;
         const isCancelled = () => cancelled;
-        let activeInput: HTMLElement | null = null;
+        // Every await in the session is followed by one of these, so nothing is written after teardown.
+        const guard = () => {
+            if (cancelled) throw new TerminalCancelled();
+        };
+        const pause = async (ms: number) => {
+            await sleep(ms);
+            guard();
+        };
+        const stream = async (target: HTMLElement, html: string, cps: number) => {
+            await streamHTML(target, html, { cancelled: isCancelled, cps, scrollEl });
+            guard();
+        };
+        const think = async (target: HTMLElement, label: string, ms: number) => {
+            await runThinking(target, label, ms, isCancelled);
+            guard();
+        };
+        const ignoreCancel = (error: unknown) => {
+            if (!(error instanceof TerminalCancelled)) throw error;
+        };
+
+        const appendEl = (el: HTMLElement) => {
+            const follow = isNearBottom(scrollEl);
+            scrollEl.appendChild(el);
+            if (follow) scrollToBottom(scrollEl);
+            return el;
+        };
 
         const append = (className: string) => {
             const el = document.createElement("div");
             el.className = className;
-            scrollEl.appendChild(el);
-            return el;
+            return appendEl(el);
         };
 
-        const focusActiveInput = () => {
-            if (!activeInput) return;
-            activeInput.focus();
-            const range = document.createRange();
-            range.selectNodeContents(activeInput);
-            range.collapse(false);
-            const sel = window.getSelection();
-            sel?.removeAllRanges();
-            sel?.addRange(range);
+        const appendResponse = () => {
+            const resp = document.createElement("div");
+            resp.className = styles.ccResp;
+            resp.innerHTML = `<span class="${styles.ccRespDot}">⏺</span><span class="${styles.ccRespText}"></span>`;
+            appendEl(resp);
+            return resp.querySelector(`.${styles.ccRespText}`) as HTMLElement;
         };
 
-        // Clicking anywhere in the terminal body focuses the live prompt.
+        const pickJoke = () => {
+            let idx = Math.floor(Math.random() * niceTryJokes.length);
+            if (idx === lastJokeIdxRef.current) {
+                idx = (idx + 1) % niceTryJokes.length;
+            }
+            lastJokeIdxRef.current = idx;
+            return niceTryJokes[idx];
+        };
+
+        // Clicking anywhere in the terminal body puts the caret in the live prompt. This runs on click, not
+        // mousedown: the browser's own mousedown handling moves focus to whatever was pressed, which would
+        // take it straight back out of the prompt.
         const handleTermClick = (event: MouseEvent) => {
             const target = event.target as HTMLElement | null;
-            if (target?.closest("a, button, [contenteditable='true']")) return;
-            focusActiveInput();
+            if (target?.closest("a, button")) return;
+            // Leave a drag selection alone so text can still be copied.
+            const selection = window.getSelection();
+            if (selection && !selection.isCollapsed) return;
+            const input = promptRef.current;
+            if (input && document.activeElement !== input) focusPrompt(input);
         };
-        termEl.addEventListener("mousedown", handleTermClick);
+        termEl.addEventListener("click", handleTermClick);
 
         const mountPrompt = () => {
             const line = document.createElement("div");
             line.className = `${styles.ccPromptLine} ${styles.ccInputLine}`;
             line.innerHTML = `<span class="${styles.ccArrow}">&gt;</span> <span class="${styles.ccInput}" contenteditable="true" spellcheck="false" data-empty="1"></span><span class="${styles.ccCursor} ${styles.ccCursorBlock}"></span>`;
-            scrollEl.appendChild(line);
-            scrollEl.scrollTop = scrollEl.scrollHeight;
+            appendEl(line);
 
             const input = line.querySelector(`.${styles.ccInput}`) as HTMLElement | null;
             const cursor = line.querySelector(`.${styles.ccCursor}`) as HTMLElement | null;
             if (!input) return;
-            activeInput = input;
+            promptRef.current = input;
 
-            setTimeout(focusActiveInput, 50);
+            // Only take the keyboard if the terminal is the window in front and nothing else is being typed into.
+            setTimeout(() => {
+                if (cancelled || promptRef.current !== input || !activeRef.current) return;
+                const focused = document.activeElement;
+                if (focused && focused !== document.body && !termEl.contains(focused)) return;
+                focusPrompt(input);
+            }, 50);
 
             input.addEventListener("focus", () => {
                 if (cursor) cursor.style.display = "none";
@@ -132,50 +198,60 @@ const TerminalWindow = () => {
 
             input.addEventListener("input", updateEmpty);
 
+            // Paste as plain single-line text; a contenteditable would otherwise keep the clipboard's markup.
+            input.addEventListener("paste", (event) => {
+                event.preventDefault();
+                const text = (event.clipboardData?.getData("text/plain") ?? "").replace(/\s*[\r\n]+\s*/g, " ");
+                const selection = window.getSelection();
+                if (!text || !selection || selection.rangeCount === 0) return;
+                const range = selection.getRangeAt(0);
+                range.deleteContents();
+                range.insertNode(document.createTextNode(text));
+                range.collapse(false);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                updateEmpty();
+            });
+            input.addEventListener("drop", (event) => event.preventDefault());
+
             input.addEventListener("keydown", (event) => {
-                if (event.key !== "Enter") return;
+                // Enter that confirms an IME composition is not a submit.
+                if (event.key !== "Enter" || event.isComposing) return;
                 event.preventDefault();
                 const value = (input.textContent || "").trim();
                 if (!value) return;
-                activeInput = null;
+                promptRef.current = null;
                 line.className = styles.ccPromptLine;
                 line.innerHTML = `<span class="${styles.ccArrow}">&gt;</span> ${escapeHtml(value)}`;
-                void respond(value);
+                // Sending a prompt always brings the view back to the bottom.
+                scrollToBottom(scrollEl);
+                void respond(value).catch(ignoreCancel);
             });
         };
 
         const respond = async (value: string) => {
-            await sleep(260);
-            if (cancelled) return;
+            await pause(260);
             const isSlash = value.startsWith("/");
             const thinkEl = append(styles.ccThink);
-            await runThinking(thinkEl, "Pretending to think…", 900, isCancelled);
-            if (cancelled) return;
+            await think(thinkEl, "Pretending to think…", 900);
             thinkEl.remove();
 
-            const resp = document.createElement("div");
-            resp.className = styles.ccResp;
-            resp.innerHTML = `<span class="${styles.ccRespDot}">⏺</span><span class="${styles.ccRespText}"></span>`;
-            scrollEl.appendChild(resp);
-            const respText = resp.querySelector(`.${styles.ccRespText}`) as HTMLElement;
-
+            const respText = appendResponse();
             const joke = isSlash
-                ? `nice try — <span class="${styles.ccPath}">${escapeHtml(value)}</span> isn't wired up. nothing here is.`
+                ? `nice try, but <span class="${styles.ccPath}">${escapeHtml(value)}</span> isn't wired up. nothing here is.`
                 : pickJoke();
 
-            await streamHTML(respText, `<b>Nice try.</b> ${joke}`, { cancelled: isCancelled, cps: 280, scrollEl });
-            if (cancelled) return;
-            await sleep(180);
+            await stream(respText, `<b>Nice try.</b> ${joke}`, 280);
+            await pause(180);
 
             const tip = append(styles.ccCont);
             tip.style.color = "#8a857c";
-            await streamHTML(
+            await stream(
                 tip,
-                `(want the real thing? <span class="${styles.ccPath}">open a folder on the desktop</span> — that's all true.)`,
-                { cancelled: isCancelled, cps: 300, scrollEl }
+                `(want the real thing? <span class="${styles.ccPath}">open a folder on the desktop</span>. that's all true.)`,
+                300
             );
-            if (cancelled) return;
-            await sleep(280);
+            await pause(280);
             mountPrompt();
         };
 
@@ -189,65 +265,46 @@ const TerminalWindow = () => {
                 <div class="${styles.ccBannerSub}"><b>/help</b> for help &nbsp;·&nbsp; <b>/status</b> for your setup</div>
                 <div class="${styles.ccBannerSub}">cwd: /home/abir</div>
             `;
-            scrollEl.appendChild(banner);
-            scrollEl.scrollTop = scrollEl.scrollHeight;
-            await sleep(550);
-            if (cancelled) return;
+            appendEl(banner);
+            await pause(550);
 
             const userLine = append(`${styles.ccLine} ${styles.ccUser}`);
             userLine.innerHTML = `<span class="${styles.ccArrow}">&gt;</span> `;
             const userTxt = document.createElement("span");
             userLine.appendChild(userTxt);
-            await streamHTML(userTxt, claudeBioStream.question, { cancelled: isCancelled, cps: 26, scrollEl });
-            if (cancelled) return;
-            await sleep(420);
+            await stream(userTxt, claudeBioStream.question, 26);
+            await pause(420);
 
             const thinkEl = append(styles.ccThink);
-            await runThinking(thinkEl, "Thinking…", 1250, isCancelled);
-            if (cancelled) return;
+            await think(thinkEl, "Thinking…", 1250);
             thinkEl.remove();
 
             const tool = append(styles.ccTool);
             tool.innerHTML = `<span class="${styles.ccToolDot}">⏺</span> ${claudeBioStream.toolCall.tool}(<span class="${styles.ccPath}">${claudeBioStream.toolCall.arg}</span>)`;
-            scrollEl.scrollTop = scrollEl.scrollHeight;
-            await sleep(300);
+            await pause(300);
 
             const toolRes = append(styles.ccToolRes);
             toolRes.textContent = `  ⎿  Read ${claudeBioStream.toolCall.lines} lines`;
-            scrollEl.scrollTop = scrollEl.scrollHeight;
-            await sleep(650);
-            if (cancelled) return;
+            await pause(650);
 
             // streamed paragraphs
             for (let i = 0; i < claudeBioStream.paragraphs.length; i += 1) {
-                if (cancelled) return;
-                const paragraph = claudeBioStream.paragraphs[i];
-                if (i === 0) {
-                    const resp = document.createElement("div");
-                    resp.className = styles.ccResp;
-                    resp.innerHTML = `<span class="${styles.ccRespDot}">⏺</span><span class="${styles.ccRespText}"></span>`;
-                    scrollEl.appendChild(resp);
-                    const respText = resp.querySelector(`.${styles.ccRespText}`) as HTMLElement;
-                    await streamHTML(respText, paragraph, { cancelled: isCancelled, cps: 260, scrollEl });
-                } else {
-                    const cont = append(styles.ccCont);
-                    await streamHTML(cont, paragraph, { cancelled: isCancelled, cps: 260, scrollEl });
-                }
-                await sleep(260);
+                const target = i === 0 ? appendResponse() : append(styles.ccCont);
+                await stream(target, claudeBioStream.paragraphs[i], 260);
+                await pause(260);
             }
-            if (cancelled) return;
-            await sleep(140);
+            await pause(140);
             mountPrompt();
         };
 
-        void run();
+        void run().catch(ignoreCancel);
 
         return () => {
             cancelled = true;
-            termEl.removeEventListener("mousedown", handleTermClick);
+            termEl.removeEventListener("click", handleTermClick);
+            promptRef.current = null;
             // Clear out content so a remount starts fresh
-            if (scrollEl) scrollEl.innerHTML = "";
-            startedRef.current = false;
+            scrollEl.innerHTML = "";
         };
     }, []);
 
