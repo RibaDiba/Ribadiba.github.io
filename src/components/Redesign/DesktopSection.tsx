@@ -30,6 +30,7 @@ import { getAssetPath } from "@/utils/paths";
 import ReadmeNotepad from "./ReadmeNotepad";
 import StartMenu from "./StartMenu";
 import TerminalWindow from "./TerminalWindow";
+import WebcamFeed from "./WebcamFeed";
 import styles from "./DesktopSection.module.css";
 
 const TERMINAL_WINDOW_ID = "terminal";
@@ -79,6 +80,11 @@ const fileWindowSize: WindowSize = { width: 700, height: 500 };
 const imageWindowSize: WindowSize = { width: 600, height: 520 };
 const terminalWindowSize: WindowSize = { width: 560, height: 400 };
 const notepadWindowSize: WindowSize = { width: 360, height: 360 };
+const mediaWindowSize: WindowSize = { width: 320, height: 360 };
+const WEBCAM_IMAGE_SRC = "/Personal Website/assets/abir-webcam.png";
+const WEBCAM_IMAGE_ALT = "webcam still of Abir";
+const WEBCAM_IMAGE_TITLE = "webcam_2026.png";
+const MEDIA_WINDOW_ID = `image:${WEBCAM_IMAGE_SRC}`;
 const resizeHandles: ResizeDirection[] = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 const resizeHandleClasses: Record<ResizeDirection, string> = {
     n: styles.resizeHandleN,
@@ -309,15 +315,16 @@ const renderMediaAsset = (asset: PortfolioMediaAsset, index: number) => {
 };
 
 const getWindowTitle = (windowItem: OpenWindow) => {
-    if (windowItem.kind === "folder") return `${windowItem.label} — explorer`;
-    if (windowItem.kind === "image") return `${windowItem.label} — preview`;
-    if (windowItem.kind === "terminal") return "claude code — abir@umd: ~";
-    if (windowItem.kind === "notepad") return "readme.txt — notepad";
-    return `${windowItem.label} — properties`;
+    if (windowItem.kind === "folder") return `${windowItem.label} - explorer`;
+    if (windowItem.kind === "image") return `${windowItem.label} - preview`;
+    if (windowItem.kind === "terminal") return "claude code - abir@umd: ~";
+    if (windowItem.kind === "notepad") return "readme.txt - notepad";
+    return `${windowItem.label} - properties`;
 };
 
 const getWindowStatus = (windowItem: OpenWindow): [string, string] => {
     if (windowItem.kind === "folder") return [`${windowItem.folder.children.length} item(s)`, `/abir/${windowItem.folder.label}`];
+    if (windowItem.id === MEDIA_WINDOW_ID) return ["cam 01", windowItem.label];
     if (windowItem.kind === "image") return ["image", windowItem.label];
     if (windowItem.kind === "terminal") return ["claude code v2", "~"];
     if (windowItem.kind === "notepad") return ["plain text", "readme.txt"];
@@ -373,10 +380,10 @@ const DesktopSection = () => {
             const gap = 22;
 
             const stack = dWidth < 760;
-            const termW = stack ? Math.min(dWidth - 40, 560) : Math.min(560, Math.max(360, dWidth * 0.46));
-            const termH = Math.min(420, Math.max(300, dHeight * 0.62));
-            const noteW = stack ? Math.min(dWidth - 40, 360) : Math.min(360, Math.max(280, dWidth * 0.3));
-            const noteH = Math.min(380, Math.max(280, dHeight * 0.56));
+            const termW = stack ? Math.min(dWidth - 40, 600) : Math.min(600, Math.max(340, dWidth * 0.46));
+            const termH = Math.min(600, Math.max(280, dHeight * 0.58));
+            const noteW = stack ? Math.min(dWidth - 40, 380) : Math.min(380, Math.max(260, dWidth * 0.28));
+            const noteH = Math.min(400, Math.max(260, dHeight * 0.42));
 
             let termX: number;
             let termY: number;
@@ -388,7 +395,8 @@ const DesktopSection = () => {
                 noteX = Math.max(20, dWidth - noteW - 20);
                 noteY = termH - 40;
             } else {
-                const totalW = termW + gap + noteW;
+                // center the full visual cluster, including the media window's cascade overhang past the readme's right edge
+                const totalW = termW + gap + noteW * 0.74 + mediaWindowSize.width;
                 const startX = Math.max(24, (dWidth - totalW) / 2);
                 termX = startX;
                 termY = Math.max(20, (dHeight - termH) / 2 - 10);
@@ -415,7 +423,22 @@ const DesktopSection = () => {
                 minimized: false
             };
 
-            setWindows([notepadWindow, terminalWindow]);
+            const mediaX = clamp(noteX + noteW * 0.74, 8, dWidth - mediaWindowSize.width - 8);
+            const mediaY = clamp(noteY + noteH * 0.74, 8, dHeight - mediaWindowSize.height - 8);
+            const mediaWindow: ImageWindow = {
+                id: MEDIA_WINDOW_ID,
+                label: WEBCAM_IMAGE_TITLE,
+                kind: "image",
+                src: WEBCAM_IMAGE_SRC,
+                alt: WEBCAM_IMAGE_ALT,
+                title: WEBCAM_IMAGE_TITLE,
+                position: { x: mediaX, y: mediaY },
+                size: { ...mediaWindowSize },
+                zIndex: 3,
+                minimized: false
+            };
+
+            setWindows([notepadWindow, terminalWindow, mediaWindow]);
             setFocusedWindowId(TERMINAL_WINDOW_ID);
         }, 180);
 
@@ -779,7 +802,12 @@ const DesktopSection = () => {
     };
 
     const clockLabel = clock.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    const visibleWindows = [...windows].filter((windowItem) => !windowItem.minimized).sort((a, b) => a.zIndex - b.zIndex);
+    // Windows render in a stable order (the order they were opened) and stack with z-index only. Sorting by
+    // z-index here moved the clicked window's DOM node on every focus change: a moved node loses its keyboard
+    // focus and scroll position, and under React StrictMode in dev its effects re-run, which restarted the
+    // terminal on every click. The terminal also stays mounted while minimized, so restoring it does not
+    // replay the intro.
+    const renderedWindows = windows.filter((windowItem) => !windowItem.minimized || windowItem.kind === "terminal");
 
     const handleLauncherSingleClick = (id: string) => setSelectedDesktopNodeId(id);
     const renderLauncherIcon = (id: string, label: string, iconArtClass: string, onOpen: () => void) => {
@@ -846,7 +874,7 @@ const DesktopSection = () => {
                         <div className={styles.wordmarkRow}>ABIR · ABIR · ABIR · ABIR</div>
                         <div className={cn(styles.wordmarkRow, styles.wordmarkRowAlt)}>RIBA · RIBA · RIBA · RIBA</div>
                     </div>
-                    <div className={styles.desktopLabel}>abir_os · v3 — double-click to explore</div>
+                    <div className={styles.desktopLabel}>abir_os · v3 · double-click to explore</div>
                     <div
                         className={styles.desktopIconsGrid}
                         onClick={(event) => {
@@ -898,9 +926,10 @@ const DesktopSection = () => {
                         })}
                         {renderLauncherIcon("__terminal__", "Claude Code", styles.iconTerminal, openTerminalWindow)}
                         {renderLauncherIcon("__readme__", "readme.txt", cn(styles.iconFile, styles.iconFilePaper), openNotepadWindow)}
+                        {renderLauncherIcon("__media__", "Media Player", styles.iconMedia, () => openImageWindow(WEBCAM_IMAGE_SRC, WEBCAM_IMAGE_ALT, WEBCAM_IMAGE_TITLE))}
                     </div>
 
-                        {visibleWindows.map((windowItem) => {
+                        {renderedWindows.map((windowItem) => {
                             const isFocused = activeFocusedWindowId === windowItem.id;
                             const stdFile: PortfolioStandardFileNode | null = windowItem.kind === "file" && windowItem.file.fileType !== "design" ? windowItem.file as PortfolioStandardFileNode : null;
                             const linkHref = stdFile ? toLinkHref(stdFile.data.link) : null;
@@ -918,8 +947,10 @@ const DesktopSection = () => {
                                         top: windowItem.position.y,
                                         width: windowItem.size.width,
                                         height: windowItem.size.height,
-                                        zIndex: windowItem.zIndex
+                                        zIndex: windowItem.zIndex,
+                                        display: windowItem.minimized ? "none" : undefined
                                     }}
+                                    aria-hidden={windowItem.minimized || undefined}
                                     onMouseDown={() => focusWindow(windowItem.id)}
                                     className={cn(
                                         styles.windowFrame,
@@ -965,7 +996,8 @@ const DesktopSection = () => {
                                     <div
                                         className={cn(
                                             styles.windowBody,
-                                            windowItem.kind === "image" && styles.windowBodyImage,
+                                            windowItem.kind === "image" && windowItem.id !== MEDIA_WINDOW_ID && styles.windowBodyImage,
+                                            windowItem.kind === "image" && windowItem.id === MEDIA_WINDOW_ID && styles.windowBodyMedia,
                                             windowItem.kind === "terminal" && styles.windowTermBody,
                                             windowItem.kind === "notepad" && styles.windowNoteBody,
                                             windowItem.kind === "file" && windowItem.file.fileType === "design" && styles.windowBodyDesign
@@ -1231,16 +1263,20 @@ const DesktopSection = () => {
                                         ) : null}
 
                                         {windowItem.kind === "image" ? (
-                                            <div className={styles.imageWindowBody}>
-                                                <img
-                                                    src={windowItem.src}
-                                                    alt={windowItem.alt}
-                                                    className={styles.imageWindowImg}
-                                                />
-                                            </div>
+                                            windowItem.id === MEDIA_WINDOW_ID ? (
+                                                <WebcamFeed src={windowItem.src} alt={windowItem.alt} />
+                                            ) : (
+                                                <div className={styles.imageWindowBody}>
+                                                    <img
+                                                        src={windowItem.src}
+                                                        alt={windowItem.alt}
+                                                        className={styles.imageWindowImg}
+                                                    />
+                                                </div>
+                                            )
                                         ) : null}
 
-                                        {windowItem.kind === "terminal" ? <TerminalWindow /> : null}
+                                        {windowItem.kind === "terminal" ? <TerminalWindow active={isFocused} /> : null}
 
                                         {windowItem.kind === "notepad" ? <ReadmeNotepad /> : null}
                                     </div>

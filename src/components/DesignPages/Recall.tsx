@@ -104,7 +104,7 @@ export default function Recall({ roleCard, designLanguageCard }: DesignCardProps
                     <img
                         className={styles.hero}
                         src={getAssetPath("/DesignAssets/recall-v2-hero-full.png")}
-                        alt="Recall app — recognizing a familiar face with name and relation"
+                        alt="Recall app recognizing a familiar face with name and relation"
                         style={{ width: 680 }}
                     />
                 </div>

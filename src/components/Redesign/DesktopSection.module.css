@@ -865,6 +865,149 @@
     border: 1px solid #7a7668;
 }
 
+/* Media player (webcam) window: the photo fills the frame untouched, with a camera overlay on top
+   (REC dot, running timecode, camera label, viewfinder corners). See WebcamFeed.tsx. */
+.windowBodyMedia {
+    padding: 0;
+    overflow: hidden;
+    background: #120b08;
+}
+
+.camFeed {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #120b08;
+}
+
+.camImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.camHud {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    font-family: var(--retro-icon-mono);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #ffe9c7;
+}
+
+.camHud > span {
+    position: absolute;
+}
+
+/* dark label plates keep the readouts legible over any part of the picture */
+.camPlate {
+    padding: 4px 6px 3px;
+    background: #120b08;
+}
+
+.camRec {
+    top: 14px;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.camRecDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff3b30;
+    animation: camRecBlink 1.2s steps(1) infinite;
+}
+
+.camTime {
+    top: 14px;
+    right: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.camLabel {
+    bottom: 14px;
+    left: 14px;
+}
+
+/* viewfinder corner brackets */
+.camCorner {
+    width: 14px;
+    height: 14px;
+    border: 0 solid #ffe9c7;
+    filter: drop-shadow(1px 1px 0 #120b08);
+}
+
+.camCornerTL {
+    top: 6px;
+    left: 6px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+}
+
+.camCornerTR {
+    top: 6px;
+    right: 6px;
+    border-top-width: 2px;
+    border-right-width: 2px;
+}
+
+.camCornerBL {
+    bottom: 6px;
+    left: 6px;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+}
+
+.camCornerBR {
+    bottom: 6px;
+    right: 6px;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+}
+
+/* shown only if the photo fails to load */
+.camNoSignal {
+    inset: 0;
+    display: none;
+    place-items: center;
+    color: var(--abir-accent);
+}
+
+.camFeed[data-signal="lost"] .camNoSignal {
+    display: grid;
+}
+
+.camFeed[data-signal="lost"] .camRec {
+    display: none;
+}
+
+@keyframes camRecBlink {
+    0%,
+    60% {
+        opacity: 1;
+    }
+
+    61%,
+    100% {
+        opacity: 0.15;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .camRecDot {
+        animation: none;
+    }
+}
+
 /* ============ wordmark wallpaper (abir_os) ============ */
 .wordmarkWallpaper {
     position: absolute;
@@ -932,6 +1075,31 @@
     font-size: 12px;
     font-weight: 700;
     color: var(--abir-accent);
+}
+
+/* ============ media player launcher icon art ============ */
+.iconMedia {
+    width: 44px;
+    height: 38px;
+    margin: 0 auto;
+    background: #8aa3c7;
+    border: 2px solid var(--retro-icon-stroke);
+    border-radius: 3px;
+    box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.35),
+        2px 2px 0 var(--retro-icon-shadow);
+    position: relative;
+}
+
+.iconMedia::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 6px;
+    bottom: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    background: linear-gradient(140deg, transparent 55%, var(--abir-accent) 55% 62%, transparent 62%);
 }
 
 /* ============ terminal window ============ */

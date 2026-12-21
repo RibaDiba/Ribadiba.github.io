@@ -51,7 +51,7 @@ export default function SaveRe({ roleCard, designLanguageCard }: DesignCardProps
                         One Pantry System
                     </h1>
                     <p className={shared.sub}>
-                        <b style={{ color: "#2E402C" }}>Submission for Princeton Hacks F25!</b>
+                        <b style={{ color: "#2E402C" }}>Submission for HackPrinceton F25!</b>
                     </p>
                 </div>
             </div>
@@ -141,7 +141,7 @@ export default function SaveRe({ roleCard, designLanguageCard }: DesignCardProps
                         className={styles.shot}
                         src={getAssetPath("/DesignAssets/savre-signal-stack-real.png")}
                         width={440}
-                        alt="SaveRe app screens — Profile, Calendar, and Home cascading"
+                        alt="SaveRe app screens: Profile, Calendar, and Home cascading"
                     />
                 </div>
             </div>

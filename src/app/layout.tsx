@@ -53,7 +53,7 @@ const clashDisplay = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Personal Website",
+  title: "Abir Modak",
   description: "Personal website showcasing my projects and skills.",
   icons: {
     icon: [
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Abir Modak",
     description: "Personal website showcasing my projects and skills.",
-    url: "https://abirmodak.github.io/personal-website-copy/",
+    url: "https://ribadiba.github.io/",
     siteName: "Abir Modak",
     locale: "en_US",
     type: "website",

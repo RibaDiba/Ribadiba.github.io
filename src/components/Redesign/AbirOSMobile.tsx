@@ -312,7 +312,7 @@ const AbirOSMobile = () => {
                     className="pt-2 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-white/30"
                     style={{ fontFamily: "var(--abir-mono)" }}
                 >
-                    — abir_os · v3 —
+                    abir_os · v3
                 </footer>
             </div>
 

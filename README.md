@@ -5,7 +5,6 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat-square&logo=tailwind-css)
 ![Framer Motion](https://img.shields.io/badge/Framer_Motion-black?style=flat-square&logo=framer)
 ![DaisyUI](https://img.shields.io/badge/DaisyUI-5833EE?style=flat-square&logo=daisyui)
-![PWA](https://img.shields.io/badge/PWA-5A0FC8?style=flat-square&logo=pwa)
 
 A personal website designed as a functional, multi-windowed operating system interface, blending retro aesthetics with modern web technologies.
 
@@ -18,7 +17,7 @@ This project transforms a traditional portfolio into an interactive "Retro Deskt
 - **Interactive Window Management**: Drag, focus, and toggle windows for a true desktop experience.
 - **Retro Aesthetic**: A nostalgic UI inspired by classic operating systems, built with modern CSS and DaisyUI.
 - **Responsive Animations**: Fluid motion and physics powered by Framer Motion.
-- **PWA Ready**: Optimized for mobile and desktop use with a specialized desktop-only view when accessed on larger screens.
+- **Desktop and Mobile Views**: The full windowed desktop on larger screens, and a simplified tap-through view on phones.
 
 ## Tech Stack
 - **Framework**: [Next.js](https://nextjs.org/) (App Router)
